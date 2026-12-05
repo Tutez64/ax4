@@ -2260,11 +2260,13 @@ class ASArray {
 		return result;
 	}
 
-	public static function some<T>(a:Array<T>, callback:(item:T, index:Int, array:Array<T>)->Bool, ?thisObj:Dynamic):Bool {
+	// A callback may declare its item with another type than the Array's, which AS3 converts at the call
+	// (an untyped Array filtered by function(item:Sprite, ...)): the item's type is the callback's own.
+	public static function some<T, I>(a:Array<T>, callback:(item:I, index:Int, array:Array<T>)->Bool, ?thisObj:Dynamic):Bool {
 		for (i in 0...a.length) {
 			var result:Bool =
 				if (thisObj != null) Reflect.callMethod(thisObj, callback, [a[i], i, a])
-				else callback(a[i], i, a);
+				else callback(cast a[i], i, a);
 			if (result) {
 				return true;
 			}
@@ -2272,11 +2274,11 @@ class ASArray {
 		return false;
 	}
 
-	public static function every<T>(a:Array<T>, callback:(item:T, index:Int, array:Array<T>)->Bool, ?thisObj:Dynamic):Bool {
+	public static function every<T, I>(a:Array<T>, callback:(item:I, index:Int, array:Array<T>)->Bool, ?thisObj:Dynamic):Bool {
 		for (i in 0...a.length) {
 			var result:Bool =
 				if (thisObj != null) Reflect.callMethod(thisObj, callback, [a[i], i, a])
-				else callback(a[i], i, a);
+				else callback(cast a[i], i, a);
 			if (!result) {
 				return false;
 			}
@@ -2284,19 +2286,32 @@ class ASArray {
 		return true;
 	}
 
-	public static function forEach<T>(a:Array<T>, callback:(item:T, index:Int, array:Array<T>)->Void, ?thisObj:Dynamic):Void {
+	public static function forEach<T, I>(a:Array<T>, callback:(item:I, index:Int, array:Array<T>)->Void, ?thisObj:Dynamic):Void {
 		for (i in 0...a.length) {
 			if (thisObj != null) Reflect.callMethod(thisObj, callback, [a[i], i, a])
-			else callback(a[i], i, a);
+			else callback(cast a[i], i, a);
 		}
 	}
 
-	public static inline function map<T, U>(a:Array<T>, callback:(item:T, index:Int, array:Array<T>)->U, ?thisObj:Dynamic):Array<U> {
+	public static function filter<T, I>(a:Array<T>, callback:(item:I, index:Int, array:Array<T>)->Bool, ?thisObj:Dynamic):Array<T> {
+		var out:Array<T> = [];
+		for (i in 0...a.length) {
+			var keep:Bool =
+				if (thisObj != null) Reflect.callMethod(thisObj, callback, [a[i], i, a])
+				else callback(cast a[i], i, a);
+			if (keep) {
+				out.push(a[i]);
+			}
+		}
+		return out;
+	}
+
+	public static inline function map<T, U, I>(a:Array<T>, callback:(item:I, index:Int, array:Array<T>)->U, ?thisObj:Dynamic):Array<U> {
 		var out:Array<U> = [];
 		for (i in 0...a.length) {
 			var value:U =
 				if (thisObj != null) Reflect.callMethod(thisObj, callback, [a[i], i, a])
-				else callback(a[i], i, a);
+				else callback(cast a[i], i, a);
 			out.push(value);
 		}
 		return out;

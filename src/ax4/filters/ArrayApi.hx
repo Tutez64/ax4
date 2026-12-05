@@ -24,8 +24,8 @@ class ArrayApi extends AbstractFilter {
 				var eMethod = mk(TEField(fieldObj, "reverse", mkIdent("reverse")), TTFunction, TTFunction);
 				e.with(kind = TECall(eMethod, args.with(args = [{expr: eArray, comma: null}])));
 
-			// Array.some/every/forEach -> ASCompat.ASArray, which pass AS3's (item, index, array)
-			case TECall({kind: TEField({kind: TOExplicit(dot, eArray = {type: TTArray(_)})}, methodName = "some" | "every" | "forEach", _)}, args):
+			// Array.some/every/forEach/filter -> ASCompat.ASArray, which pass AS3's (item, index, array)
+			case TECall({kind: TEField({kind: TOExplicit(dot, eArray = {type: TTArray(_)})}, methodName = "some" | "every" | "forEach" | "filter", _)}, args):
 				var eCompatArray = mkBuiltin("ASCompat.ASArray", TTBuiltin, removeLeadingTrivia(eArray));
 				var fieldObj = {kind: TOExplicit(mkDot(), eCompatArray), type: eCompatArray.type};
 				var eMethod = mk(TEField(fieldObj, methodName, mkIdent(methodName)), TTFunction, TTFunction);

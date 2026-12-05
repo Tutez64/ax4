@@ -49,6 +49,17 @@ package checks {
 			addAll.forEach(function(x:int, ... rest):void { sum += x; });
 			out.push("callbacks=" + squares.join(",") + "|" + evens.join(",") + "|" + sum + "|" + [1, 2].every(function(x:int, ... rest):Boolean { return x > 0; })
 				+ "|" + [1, 2].some(function(x:int, ... rest):Boolean { return x > 1; }));
+			var kept:Array = ["a", "b", "c", "d"].filter(function(item:String, index:int, all:Array):Boolean { return index % 2 == 1 && all.length == 4; });
+			out.push("filterIndexed=" + kept.join(","));
+			// a callback that types its item where the Array does not: AS3 converts the item at the call
+			var words:Array = ["a", "bb", "ccc"];
+			var longOnes:Array = words.filter(function(item:String, index:int, all:Array):Boolean { return item.length > 1; });
+			var lengths:Array = words.map(function(item:String, index:int, all:Array):int { return item.length + index; });
+			var initials:String = "";
+			words.forEach(function(item:String, index:int, all:Array):void { initials += item.charAt(0); });
+			out.push("typedItem=" + longOnes.join(",") + "|" + lengths.join(",") + "|" + initials
+				+ "|" + words.every(function(item:String, index:int, all:Array):Boolean { return item.length > 0; })
+				+ "|" + words.some(function(item:String, index:int, all:Array):Boolean { return item.length > 2; }));
 			var keys:Array = [];
 			var values:Array = [];
 			var arr:Array = ["p", "q"];

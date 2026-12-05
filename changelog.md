@@ -4,6 +4,8 @@ At tag time, copy these sections into the GitHub release notes.
 
 ## Fixed
 
+- `Array.filter` whose callback takes AS3's `(item, index, array)` converts to `ASCompat.ASArray.filter`, as `some`, `every` and `forEach` do, and takes `thisObject`. It was left as Haxe's `filter`, which passes the item only, so such a callback did not compile.
+- A callback of `Array.some`, `every`, `forEach`, `map` or `filter` may type its item where the Array does not (`function(item:Sprite, index:int, array:Array)` on an untyped `Array`), as AS3 converts the item at the call. `ASCompat.ASArray` asked for a callback taking the Array's own item type, so such a call did not compile.
 - Outside flash, a Date's time is read in whole milliseconds, as Flash gives it: `getTime()`, `time` and `valueOf()` round the seconds a native Date holds. Code that truncated the difference between two times lost half a millisecond each time, so a game comparing its frame clock with `new Date()` saw its clock run 10% fast above 180 frames a second.
 
 ## Performance

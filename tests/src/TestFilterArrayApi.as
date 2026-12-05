@@ -96,6 +96,11 @@ package {
             indices.forEach(function(item:uint, index:int, vector:Vector.<uint>):void {
             });
 
+            // Array.filter calls back with (item, index, array): Haxe's passes the item only
+            var odd:Array = items.filter(function(item:Object, index:int, array:Array):Boolean {
+                return index % 2 == 1;
+            });
+
             items.splice(1, 0, 7);
             var removed:Array = items.splice(1, 2);
             items.splice(1);

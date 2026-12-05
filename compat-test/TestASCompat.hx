@@ -324,6 +324,26 @@ class TestASCompat extends utest.Test {
 		same([10, 21, 32], seen);
 	}
 
+	function testArrayFilter() {
+		var values = [1, 2, 3, 4];
+		same([2, 4], ASCompat.ASArray.filter(values, (value, index, array) -> index % 2 == 1 && array == values));
+		same([1, 2, 3, 4], values);
+		var ctx = new TestASCompatSumCtx();
+		same([2], ASCompat.ASArray.filter(values, ctx.test, ctx));
+		equals(10, ctx.sum);
+	}
+
+	function testArrayCallbackTypesItsItem() {
+		var words:Array<Dynamic> = ["a", "bb", "ccc"];
+		same(["bb", "ccc"], ASCompat.ASArray.filter(words, function(item:String, index:Int, array:Array<Dynamic>):Bool return item.length > 1));
+		same([1, 3, 5], ASCompat.ASArray.map(words, function(item:String, index:Int, array:Array<Dynamic>):Int return item.length + index));
+		isTrue(ASCompat.ASArray.every(words, function(item:String, index:Int, array:Array<Dynamic>):Bool return item.length > 0));
+		isTrue(ASCompat.ASArray.some(words, function(item:String, index:Int, array:Array<Dynamic>):Bool return item.length > 2));
+		var initials = "";
+		ASCompat.ASArray.forEach(words, function(item:String, index:Int, array:Array<Dynamic>):Void initials += item.charAt(0));
+		equals("abc", initials);
+	}
+
 	function testOrAndValueEvaluateOnce() {
 		var calls = [];
 		function pick(value:String):String {

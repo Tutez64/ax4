@@ -856,7 +856,7 @@ class ExprTyper {
 			case "removeAt": TTFun([TTInt], t);
 			case "sort": TTFun([TTAny], TTArray(t));
 			case "sortOn": TTFun([TTAny, TTAny], TTArray(t));
-			case "filter": TTFun([TTFun([t], TTBoolean)], TTArray(t)); // in as3 the `fitler` signature is actually 3-argument, but not in Haxe
+			case "filter": TTFun([TTFunction, TTAny], TTArray(t));
 			case other: err('Unknown Array instance field $other', field.pos); TTAny;
 		}
 	}
